@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Chaos Game</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:white;
+    text-align:center;
+}
+
+h1{
+    background:#235078;
+    color:white;
+    margin:0;
+    padding:20px;
+    font-size:42px;
+}
+
+#controls{
+    margin:20px;
+}
+
+button{
+    background:#235078;
+    color:white;
+    border:none;
+    padding:12px 18px;
+    margin:5px;
+    font-size:18px;
+    cursor:pointer;
+    border-radius:8px;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+#instructions{
+    width:320px;
+    background:#1482A5;
+    color:white;
+    padding:20px;
+    border-radius:10px;
+    margin:auto;
+    margin-bottom:20px;
+    text-align:left;
+    line-height:1.5;
+}
+
+svg{
+    background:white;
+    border:2px solid #235078;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>The Chaos Game</h1>
+
+<div id="instructions">
+
+1. Locate the current point (purple dot).<br><br>
+
+2. Roll a six-sided die.<br><br>
+
+3. Press the button corresponding to your roll.<br><br>
+
+4. The current point moves halfway toward that vertex.<br><br>
+
+5. Repeat many times.<br><br>
+
+Will a pattern emerge?
+
+</div>
+
+<div id="controls">
+
+<button onclick="chaosGame(1)">Roll 1 or 2</button>
+
+<button onclick="chaosGame(3)">Roll 3 or 4</button>
+
+<button onclick="chaosGame(5)">Roll 5 or 6</button>
+
+<button onclick="random100()">Random 100</button>
+
+<button onclick="togglePoints()">Show/Hide Points</button>
+
+<button onclick="toggleTriangle()">Show/Hide Pattern</button>
+
+</div>
+
+<svg id="canvas" width="900" height="700"></svg>
+
+<script>
+
+// ----------------------------------
+// COLORS
+// ----------------------------------
+
+const mainColor = "#235078";
+const accentColor = "#1482A5";
+const purpleDot = "#671D67";
+
+// ----------------------------------
+// SVG
+// ----------------------------------
+
+const svg = document.getElementById("canvas");
+
+// ----------------------------------
+// TRIANGLE VERTICES
+// ----------------------------------
+
+const xLeft = 150;
+const yLeft = 620;
+
+const xRight = 750;
+const yRight = 620;
+
+const xTop = 450;
+const yTop = 100;
+
+// ----------------------------------
+// STATE
+// ----------------------------------
+
+let currentX = xLeft;
+let currentY = yLeft;
+
+let showPoints = true;
+let showTriangle = false;
+
+let points = [];
+
+// ----------------------------------
+// DRAW MAIN TRIANGLE
+// ----------------------------------
+
+const outerTriangle = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    "polygon"
+);
+
+outerTriangle.setAttribute(
+    "points",
+    `${xLeft},${yLeft} ${xRight},${yRight} ${xTop},${yTop}`
+);
+
+outerTriangle.setAttribute("fill","none");
+outerTriangle.setAttribute("stroke",accentColor);
+outerTriangle.setAttribute("stroke-width","5");
+
+svg.appendChild(outerTriangle);
+// ----------------------------------
+// VERTEX LABELS
+// ----------------------------------
+
+function drawLabel(x,y,text){
+
+    const label = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "text"
+    );
+
+    label.setAttribute("x",x);
+    label.setAttribute("y",y);
+
+    label.setAttribute("font-size","28");
+    label.setAttribute("font-weight","bold");
+
+    label.setAttribute("fill",mainColor);
+
+    label.setAttribute("text-anchor","middle");
+
+    label.textContent = text;
+
+    svg.appendChild(label);
+}
+
+// left vertex
+drawLabel(
+    xLeft - 70,
+    yLeft + 10,
+    "1 or 2"
+);
+
+// right vertex
+drawLabel(
+    xRight + 70,
+    yRight + 10,
+    "3 or 4"
+);
+
+// top vertex
+drawLabel(
+    xTop,
+    yTop - 30,
+    "5 or 6"
+);
+
+// ----------------------------------
+// CURRENT POINT
+// ----------------------------------
+
+let currentPoint = drawCircle(
+    currentX,
+    currentY,
+    8,
+    purpleDot
+);
+
+// ----------------------------------
+// DRAW HELPERS
+// ----------------------------------
+
+function drawCircle(x,y,r,color){
+
+    const c = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "circle"
+    );
+
+    c.setAttribute("cx",x);
+    c.setAttribute("cy",y);
+    c.setAttribute("r",r);
+    c.setAttribute("fill",color);
+
+    svg.appendChild(c);
+
+    return c;
+}
+
+function midpoint(a,b){
+    return (a+b)/2;
+}
+
+// ----------------------------------
+// CHAOS GAME
+// ----------------------------------
+
+function chaosGame(roll){
+
+    let targetX;
+    let targetY;
+
+    if(roll===1 || roll===2){
+        targetX = xLeft;
+        targetY = yLeft;
+    }
+
+    if(roll===3 || roll===4){
+        targetX = xRight;
+        targetY = yRight;
+    }
+
+    if(roll===5 || roll===6){
+        targetX = xTop;
+        targetY = yTop;
+    }
+
+    currentX = midpoint(currentX,targetX);
+    currentY = midpoint(currentY,targetY);
+
+    if(showPoints){
+
+        const point = drawCircle(
+            currentX,
+            currentY,
+            4,
+            "red"
+        );
+
+        points.push(point);
+    }
+
+    currentPoint.remove();
+
+    currentPoint = drawCircle(
+        currentX,
+        currentY,
+        8,
+        purpleDot
+    );
+}
+
+// ----------------------------------
+// RANDOM 100
+// ----------------------------------
+
+function random100(){
+
+    let count = 0;
+
+    const interval = setInterval(()=>{
+
+        const roll =
+            Math.floor(Math.random()*6)+1;
+
+        chaosGame(roll);
+
+        count++;
+
+        if(count>=100){
+            clearInterval(interval);
+        }
+
+    },10);
+}
+
+// ----------------------------------
+// SHOW/HIDE POINTS
+// ----------------------------------
+
+function togglePoints(){
+
+    showPoints = !showPoints;
+
+    for(let p of points){
+
+        p.style.display =
+            showPoints ? "block" : "none";
+    }
+}
+
+// ----------------------------------
+// SIERPINSKI
+// ----------------------------------
+
+let sierpinskiGroup =
+    document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "g"
+    );
+
+svg.appendChild(sierpinskiGroup);
+
+function drawTriangle(x0,y0,x1,y1,x2,y2){
+
+    const tri = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "polygon"
+    );
+
+    tri.setAttribute(
+        "points",
+        `${x0},${y0} ${x1},${y1} ${x2},${y2}`
+    );
+
+    tri.setAttribute("fill",accentColor);
+
+    sierpinskiGroup.appendChild(tri);
+}
+
+function drawSierpinski(
+    depth,
+    x0,y0,
+    x1,y1,
+    x2,y2
+){
+
+    if(depth<=0){
+
+        drawTriangle(
+            x0,y0,
+            x1,y1,
+            x2,y2
+        );
+
+    }else{
+
+        drawSierpinski(
+            depth-1,
+            x0,y0,
+            midpoint(x0,x1),
+            midpoint(y0,y1),
+            midpoint(x0,x2),
+            midpoint(y0,y2)
+        );
+
+        drawSierpinski(
+            depth-1,
+            midpoint(x0,x1),
+            midpoint(y0,y1),
+            x1,y1,
+            midpoint(x1,x2),
+            midpoint(y1,y2)
+        );
+
+        drawSierpinski(
+            depth-1,
+            midpoint(x0,x2),
+            midpoint(y0,y2),
+            midpoint(x1,x2),
+            midpoint(y1,y2),
+            x2,y2
+        );
+    }
+}
+
+drawSierpinski(
+    5,
+    xLeft,yLeft,
+    xRight,yRight,
+    xTop,yTop
+);
+
+sierpinskiGroup.style.display = "none";
+
+// ----------------------------------
+// TOGGLE PATTERN
+// ----------------------------------
+
+function toggleTriangle(){
+
+    showTriangle = !showTriangle;
+
+    sierpinskiGroup.style.display =
+        showTriangle ? "block" : "none";
+
+    outerTriangle.style.display =
+        showTriangle ? "none" : "block";
+}
+
+</script>
+
+</body>
+</html>
