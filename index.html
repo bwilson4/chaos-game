@@ -20,7 +20,7 @@ h1{
     color:white;
     margin:0;
     padding:20px;
-    font-size:42px;
+    font-size:clamp(32px,5vw,48px);
 }
 
 #controls{
@@ -42,28 +42,67 @@ button:hover{
     opacity:0.9;
 }
 
-#instructions{
-    width:min(90vw, 500px);
-    background:#1482A5;
-    color:white;
-    padding:20px;
-    border-radius:10px;
-    margin:auto;
-    margin-bottom:20px;
-    text-align:left;
-    line-height:1.5;
-    font-size:18px;
-}
-
 svg{
     background:white;
     border:2px solid #235078;
 
-    width:min(95vw, 1000px);
+    width:min(95vw,1000px);
+
+    max-height:70vh;
+
     height:auto;
 
     display:block;
     margin:auto;
+}
+
+/* POPUP */
+
+#popupBackground{
+    display:none;
+
+    position:fixed;
+    top:0;
+    left:0;
+
+    width:100%;
+    height:100%;
+
+    background:rgba(0,0,0,0.5);
+
+    z-index:10;
+}
+
+#instructionsPopup{
+
+    position:absolute;
+
+    top:50%;
+    left:50%;
+
+    transform:translate(-50%,-50%);
+
+    width:min(85vw,420px);
+
+    background:#1482A5;
+
+    color:white;
+
+    padding:20px;
+
+    border-radius:15px;
+
+    font-size:18px;
+
+    line-height:1.4;
+
+    text-align:left;
+}
+
+#closeButton{
+    background:white;
+    color:#235078;
+    margin-top:20px;
 }
 
 </style>
@@ -73,39 +112,92 @@ svg{
 
 <h1>The Chaos Game</h1>
 
-<div id="instructions">
-
-1. Locate the current point (purple dot).<br><br>
-
-2. Roll a six-sided die.<br><br>
-
-3. Press the button corresponding to your roll.<br><br>
-
-4. The current point moves halfway toward that vertex.<br><br>
-
-5. Repeat many times.<br><br>
-
-Will a pattern emerge?
-
-</div>
-
 <div id="controls">
 
-<button onclick="chaosGame(1)">Roll 1 or 2</button>
+<button onclick="showInstructions()">
+Instructions
+</button>
 
-<button onclick="chaosGame(3)">Roll 3 or 4</button>
+<button onclick="chaosGame(1)">
+Roll 1 or 2
+</button>
 
-<button onclick="chaosGame(5)">Roll 5 or 6</button>
+<button onclick="chaosGame(3)">
+Roll 3 or 4
+</button>
 
-<button onclick="random100()">Random 100</button>
+<button onclick="chaosGame(5)">
+Roll 5 or 6
+</button>
 
-<button onclick="togglePoints()">Show/Hide Points</button>
+<button onclick="random100()">
+Random 100
+</button>
 
-<button onclick="toggleTriangle()">Show/Hide Pattern</button>
+<button onclick="togglePoints()">
+Show/Hide Points
+</button>
+
+<button onclick="toggleTriangle()">
+Show/Hide Pattern
+</button>
 
 </div>
 
 <svg id="canvas" viewBox="0 0 900 700"></svg>
+
+<!-- POPUP -->
+
+<div id="popupBackground">
+
+<div id="instructionsPopup">
+
+<h2 style="
+text-align:center;
+margin-top:0;
+margin-bottom:15px;
+font-size:28px;
+">
+How to Play
+</h2>
+
+<div style="
+text-align:left;
+font-size:18px;
+line-height:1.4;
+">
+
+Start at the purple point.
+
+<br><br>
+
+Roll a six-sided die.
+
+<br><br>
+
+Press the button corresponding to your roll.
+
+<br><br>
+
+The purple point moves halfway toward that vertex.
+
+<br><br>
+
+Repeat many times and watch for a pattern to emerge.
+
+</div>
+
+<br>
+
+<button id="closeButton"
+onclick="hideInstructions()">
+
+Close
+
+</button>
+
+</div>
+</div>
 
 <script>
 
@@ -149,7 +241,34 @@ let showTriangle = false;
 let points = [];
 
 // ----------------------------------
-// DRAW MAIN TRIANGLE
+// POPUP
+// ----------------------------------
+
+function showInstructions(){
+
+    document.getElementById(
+        "popupBackground"
+    ).style.display = "block";
+}
+
+function hideInstructions(){
+
+    document.getElementById(
+        "popupBackground"
+    ).style.display = "none";
+}
+
+document.getElementById(
+    "popupBackground"
+).addEventListener("click",function(e){
+
+    if(e.target.id==="popupBackground"){
+        hideInstructions();
+    }
+});
+
+// ----------------------------------
+// MAIN TRIANGLE
 // ----------------------------------
 
 const outerTriangle = document.createElementNS(
@@ -194,36 +313,22 @@ function drawLabel(x,y,text){
     svg.appendChild(label);
 }
 
-// left vertex
 drawLabel(
     xLeft - 70,
     yLeft + 10,
     "1 or 2"
 );
 
-// right vertex
 drawLabel(
     xRight + 70,
     yRight + 10,
     "3 or 4"
 );
 
-// top vertex
 drawLabel(
     xTop,
     yTop - 30,
     "5 or 6"
-);
-
-// ----------------------------------
-// CURRENT POINT
-// ----------------------------------
-
-let currentPoint = drawCircle(
-    currentX,
-    currentY,
-    8,
-    purpleDot
 );
 
 // ----------------------------------
@@ -250,6 +355,17 @@ function drawCircle(x,y,r,color){
 function midpoint(a,b){
     return (a+b)/2;
 }
+
+// ----------------------------------
+// CURRENT POINT
+// ----------------------------------
+
+let currentPoint = drawCircle(
+    currentX,
+    currentY,
+    8,
+    purpleDot
+);
 
 // ----------------------------------
 // CHAOS GAME
